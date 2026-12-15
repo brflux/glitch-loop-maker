@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <meta
       name="description"
@@ -46,7 +46,10 @@
         </div>
         <div class="source-bar">
           <div class="source-name" id="source-name">No sound yet</div>
-          <button id="btn-import" type="button">Import</button>
+          <label id="btn-import" class="file-btn">
+            Import
+            <input id="file-input" type="file" accept="audio/*" />
+          </label>
           <button id="btn-demo" type="button" title="Load a 90 BPM demo beat">Demo</button>
           <button id="btn-rec" type="button" aria-pressed="false">Rec</button>
           <label class="check" title="Headphone monitor while recording">
@@ -57,12 +60,6 @@
             <div id="meter-bar"></div>
           </div>
           <span id="rec-time" hidden>0:00</span>
-          <input
-            id="file-input"
-            type="file"
-            accept="audio/*,.wav,.mp3,.ogg,.oga,.m4a,.aac,.flac,.aif,.aiff,.webm"
-            hidden
-          />
         </div>
       </header>
 

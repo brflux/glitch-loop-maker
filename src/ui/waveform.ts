@@ -44,7 +44,7 @@ export class WaveformView {
       observer.observe(wrap)
     }
     this.resize()
-    playCanvas.addEventListener('pointerdown', (event) => this.onDown(event))
+    playCanvas.addEventListener('pointerdown', (event) => this.onDown(event), { passive: false })
     playCanvas.addEventListener('pointermove', (event) => this.onMove(event))
     playCanvas.addEventListener('pointerup', (event) => this.onUp(event))
     playCanvas.addEventListener('pointercancel', (event) => this.onUp(event))
@@ -224,15 +224,21 @@ export class WaveformView {
     const duration = this.buffer.duration
     const startX = (this.regionStart / duration) * this.width
     const endX = (this.regionEnd / duration) * this.width
-    if (Math.abs(x - startX) < 12) return 'start'
-    if (Math.abs(x - endX) < 12) return 'end'
+    const slop = this.width < 700 ? 28 : 14
+    if (Math.abs(x - startX) < slop) return 'start'
+    if (Math.abs(x - endX) < slop) return 'end'
     if (x > startX && x < endX) return 'move'
     return 'draw'
   }
 
   private onDown(event: PointerEvent): void {
     if (!this.buffer) return
-    this.playCanvas.setPointerCapture(event.pointerId)
+    if (event.cancelable) event.preventDefault()
+    try {
+      this.playCanvas.setPointerCapture(event.pointerId)
+    } catch {
+      /* iOS can refuse capture; the drag still tracks pointermove. */
+    }
     const x = this.localX(event)
     const mode = this.hit(x)
     this.dragging = {

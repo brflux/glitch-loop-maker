@@ -267,6 +267,7 @@ async function run() {
     await testRecord(browser)
     await testDrop(browser)
     await testScreenshots(browser)
+    await testPhone(browser)
     console.log('All smoke checks passed.')
   } finally {
     await browser?.close()
@@ -514,6 +515,32 @@ async function testScreenshots(browser) {
     assert(!tabletOverflow, 'tablet layout overflows horizontally')
     await page.screenshot({ path: path.join(artifacts, 'glitch-loop-maker-tablet.png'), fullPage: true })
     console.log('screenshots saved')
+  } finally {
+    await context.close()
+  }
+}
+
+async function testPhone(browser) {
+  const { context, page, errors } = await openPage(browser, 390, 844)
+  try {
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 2,
+    )
+    assert(!overflow, 'iPhone layout overflows horizontally')
+    const fileDisplay = await page.locator('#file-input').evaluate((el) => getComputedStyle(el).display)
+    assert(fileDisplay !== 'none', 'file input is display:none, so iOS will ignore Import')
+    const fontSize = await page.locator('#bpm').evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize))
+    assert(fontSize >= 16, `BPM field is ${fontSize}px and iOS will zoom the page`)
+    await page.click('#btn-play')
+    await page.waitForFunction(() => document.querySelector('#app')?.dataset.playing === 'true')
+    await page.click('#btn-play')
+    await page.click('#btn-random')
+    await waitRender(page)
+    const randomBox = await page.locator('#btn-random').boundingBox()
+    assert(randomBox && randomBox.width > 40 && randomBox.y < 844, 'Randomize is off screen')
+    await page.screenshot({ path: path.join(artifacts, 'glitch-loop-maker-iphone.png'), fullPage: true })
+    assert(errors.length === 0, `page errors:\n${errors.join('\n')}`)
+    console.log('iPhone layout ok')
   } finally {
     await context.close()
   }

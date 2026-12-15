@@ -6,15 +6,34 @@ export class Engine {
   cycle: AudioBuffer | null = null
   playing = false
   private startedAt = 0
+  private unlocked = false
 
   constructor() {
-    this.ctx = new AudioContext()
+    const AudioCtor = window.AudioContext
+    this.ctx = new AudioCtor()
     this.master = this.ctx.createGain()
     this.master.gain.value = 0.85
     this.master.connect(this.ctx.destination)
   }
 
+  /** Call from a tap. iOS stays silent until a sound is started inside the gesture. */
+  unlock(): void {
+    if (this.ctx.state === 'suspended') void this.ctx.resume()
+    if (this.unlocked) return
+    this.unlocked = true
+    const buffer = this.ctx.createBuffer(1, 1, this.ctx.sampleRate)
+    const src = this.ctx.createBufferSource()
+    src.buffer = buffer
+    src.connect(this.ctx.destination)
+    try {
+      src.start()
+    } catch {
+      this.unlocked = false
+    }
+  }
+
   async resume(): Promise<void> {
+    this.unlock()
     if (this.ctx.state !== 'running') await this.ctx.resume()
   }
 

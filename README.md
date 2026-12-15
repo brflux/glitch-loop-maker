@@ -15,7 +15,7 @@ Open the URL Vite prints, usually http://localhost:5173.
 
 ## Use
 
-- **Import** or drop a WAV, MP3, OGG, FLAC, or M4A/AAC file. The browser has to be able to decode it (AAC/M4A depends on the browser).
+- **Import** or drop a WAV, MP3, OGG, FLAC, or M4A/AAC file. The browser has to be able to decode it (AAC/M4A depends on the browser). On an iPhone, Import opens the Files picker, and Export opens the share sheet so you can save to Files. Tapping a field does not zoom the page.
 - **Rec** records the microphone. A level meter shows while you record. **Mon** is a headphone monitor, off by default so speakers do not feed back. The take becomes the loop, same as an imported file.
 - Drag on the waveform to choose the loop. Drag the edges to trim, or drag inside the region to move it. Playback loops that region.
 - **BPM** and the note division set the slice grid when **Sync** is on. Turn Sync off to pick any slice count from 1 to 32.

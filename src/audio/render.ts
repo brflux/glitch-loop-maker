@@ -1,4 +1,4 @@
-import { copyAudioBuffer, extractSlice } from './buffers'
+import { copyAudioBuffer, createOffline, extractSlice } from './buffers'
 import { mulberry32 } from '../rng'
 import type { Step } from '../types'
 import { clamp } from '../util'
@@ -298,11 +298,7 @@ export async function renderCycle(request: CycleRequest): Promise<AudioBuffer> {
     return extractSlice(request.source, request.regionStart, actualDur)
   }
 
-  const offline = new OfflineAudioContext({
-    numberOfChannels: request.source.numberOfChannels,
-    length: frames,
-    sampleRate,
-  })
+  const offline = createOffline(request.source.numberOfChannels, frames, sampleRate)
   const wet = clamp(request.wet, 0, 1)
   const dryBus = offline.createGain()
   const wetBus = offline.createGain()
@@ -333,11 +329,7 @@ export async function renderCycle(request: CycleRequest): Promise<AudioBuffer> {
 export async function repeatBuffer(cycle: AudioBuffer, repeats: number, volume: number): Promise<AudioBuffer> {
   const reps = Math.max(1, Math.floor(repeats))
   const length = Math.max(1, cycle.length * reps)
-  const offline = new OfflineAudioContext({
-    numberOfChannels: cycle.numberOfChannels,
-    length,
-    sampleRate: cycle.sampleRate,
-  })
+  const offline = createOffline(cycle.numberOfChannels, length, cycle.sampleRate)
   const gain = offline.createGain()
   gain.gain.value = clamp(volume, 0, 1)
   gain.connect(offline.destination)

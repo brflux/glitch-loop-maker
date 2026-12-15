@@ -26,7 +26,6 @@ function must<T extends HTMLElement>(id: string): T {
 const app = must<HTMLElement>('app')
 const sourceNameEl = must<HTMLElement>('source-name')
 const fileInput = must<HTMLInputElement>('file-input')
-const importBtn = must<HTMLButtonElement>('btn-import')
 const demoBtn = must<HTMLButtonElement>('btn-demo')
 const recBtn = must<HTMLButtonElement>('btn-rec')
 const meter = must<HTMLElement>('meter')
@@ -669,6 +668,7 @@ async function togglePlay(): Promise<void> {
     return
   }
   if (recorder.recording) return
+  engine.unlock()
   try {
     if (engine.playing) engine.stop()
     else {
@@ -703,7 +703,7 @@ function resetRecUi(): void {
 
 async function toggleRec(): Promise<void> {
   if (recorder.recording) {
-    const buffer = recorder.stop()
+    const buffer = await recorder.stop()
     resetRecUi()
     if (!buffer) {
       setStatus('Recording was empty.', true)
@@ -716,7 +716,7 @@ async function toggleRec(): Promise<void> {
   try {
     engine.stop()
     syncPlayButton()
-    await engine.resume()
+    engine.unlock()
     recorder.setMonitor(monitorInput.checked)
     await recorder.start()
     recBtn.textContent = 'Stop'
@@ -738,7 +738,24 @@ async function toggleRec(): Promise<void> {
   }
 }
 
-function downloadBlob(blob: Blob, filename: string): void {
+function isAppleTouch(): boolean {
+  const ua = navigator.userAgent
+  if (/iPad|iPhone|iPod/.test(ua)) return true
+  return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1
+}
+
+async function downloadBlob(blob: Blob, filename: string): Promise<'saved' | 'shared' | 'cancelled'> {
+  const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' })
+  const share = navigator.share?.bind(navigator)
+  const canShareFiles = !share || !navigator.canShare ? true : navigator.canShare({ files: [file] })
+  if (isAppleTouch() && share && canShareFiles) {
+    try {
+      await share({ files: [file], title: filename })
+      return 'shared'
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled'
+    }
+  }
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
@@ -747,6 +764,7 @@ function downloadBlob(blob: Blob, filename: string): void {
   link.click()
   link.remove()
   window.setTimeout(() => URL.revokeObjectURL(url), 15000)
+  return 'saved'
 }
 
 function exportName(ext: string): string {
@@ -775,8 +793,10 @@ async function exportAs(kind: 'wav' | 'mp3'): Promise<void> {
         ? encodeWav(rendered)
         : await encodeMp3(rendered, (ratio) => setStatus(`Encoding MP3 ${Math.round(ratio * 100)}%`, true))
     const name = exportName(kind)
-    downloadBlob(blob, name)
-    setStatus(`Saved ${name}`)
+    const how = await downloadBlob(blob, name)
+    if (how === 'cancelled') setStatus('Export cancelled.')
+    else if (how === 'shared') setStatus('Save it to Files from the share sheet.')
+    else setStatus(`Saved ${name}`)
   } catch (error) {
     setStatus(error instanceof Error ? error.message : 'Export failed.', true)
   } finally {
@@ -803,7 +823,6 @@ function onTimingChange(commit: boolean): void {
 }
 
 function bind(): void {
-  importBtn.addEventListener('click', () => fileInput.click())
   fileInput.addEventListener('change', () => {
     const file = fileInput.files?.[0]
     fileInput.value = ''
@@ -978,6 +997,7 @@ function bind(): void {
     paramUndoArmed = false
   })
 
+  window.addEventListener('pointerdown', () => engine.unlock(), { once: false })
   window.addEventListener('keydown', (event) => {
     const tag = (event.target as HTMLElement).tagName
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return

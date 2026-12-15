@@ -35,14 +35,19 @@ export function trimBuffer(buffer: AudioBuffer, seconds: number): AudioBuffer {
   return extractSlice(buffer, 0, seconds)
 }
 
+/** Dictionary form, then the older 3-argument form Safari still expects. */
+export function createOffline(channels: number, length: number, sampleRate: number): OfflineAudioContext {
+  try {
+    return new OfflineAudioContext({ numberOfChannels: channels, length, sampleRate })
+  } catch {
+    return new OfflineAudioContext(channels, length, sampleRate)
+  }
+}
+
 export async function matchRate(buffer: AudioBuffer, sampleRate: number): Promise<AudioBuffer> {
   if (buffer.sampleRate === sampleRate) return buffer
   const length = Math.max(1, Math.round(buffer.duration * sampleRate))
-  const offline = new OfflineAudioContext({
-    numberOfChannels: buffer.numberOfChannels,
-    length,
-    sampleRate,
-  })
+  const offline = createOffline(buffer.numberOfChannels, length, sampleRate)
   const src = offline.createBufferSource()
   src.buffer = buffer
   src.connect(offline.destination)
