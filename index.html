@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Glitch Loop Maker — cut a loop, slice it, and scramble it in the browser."
+    />
+    <title>Glitch Loop Maker</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23110e0c' width='32' height='32'/%3E%3Crect fill='%23f0a63a' x='4' y='8' width='6' height='16'/%3E%3Crect fill='%237fd7ff' x='13' y='4' width='6' height='20'/%3E%3Crect fill='%23c6f25a' x='22' y='12' width='6' height='12'/%3E%3C/svg%3E"
+    />
+    <style>
+      html,
+      body {
+        background: #110e0c;
+        color: #f3eadc;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="drop-veil" hidden>Drop audio to load</div>
+    <main
+      id="app"
+      data-playing="false"
+      data-duration="0"
+      data-level="0"
+      data-playhead="0"
+      data-ready="false"
+      data-busy="false"
+      data-render="0"
+      data-seed="186040"
+      data-drift="0"
+      data-pristine="true"
+      data-slices="0"
+      data-region-start="0"
+      data-region-end="0"
+    >
+      <header>
+        <div class="brand">
+          <p class="eyebrow">lo-fi / noise / tape</p>
+          <h1 class="logo" data-text="GLITCH LOOP">GLITCH LOOP</h1>
+        </div>
+        <div class="source-bar">
+          <div class="source-name" id="source-name">No sound yet</div>
+          <button id="btn-import" type="button">Import</button>
+          <button id="btn-demo" type="button" title="Load a 90 BPM demo beat">Demo</button>
+          <button id="btn-rec" type="button" aria-pressed="false">Rec</button>
+          <label class="check" title="Headphone monitor while recording">
+            <input id="monitor" type="checkbox" />
+            Mon
+          </label>
+          <div class="meter" id="meter" hidden>
+            <div id="meter-bar"></div>
+          </div>
+          <span id="rec-time" hidden>0:00</span>
+          <input
+            id="file-input"
+            type="file"
+            accept="audio/*,.wav,.mp3,.ogg,.oga,.m4a,.aac,.flac,.aif,.aiff,.webm"
+            hidden
+          />
+        </div>
+      </header>
+
+      <section class="panel waveform-panel" aria-label="Waveform">
+        <div class="wave-wrap">
+          <canvas id="wave-static"></canvas>
+          <canvas id="wave-play" aria-label="Loop region. Drag to select, drag the edges to trim, drag the middle to move."></canvas>
+        </div>
+        <div class="wave-meta">
+          <span id="region-readout">0.00s – 0.00s</span>
+          <span id="slice-readout">0 slices</span>
+        </div>
+      </section>
+
+      <section class="panel transport" aria-label="Transport">
+        <button id="btn-play" class="play" type="button" aria-pressed="false" title="Space">Play</button>
+        <span id="time-readout" class="time">0:00.0 / 0:00.0</span>
+        <label class="slider">Vol <input id="volume" type="range" min="0" max="1" step="0.01" value="0.85" /></label>
+        <label class="slider">Dry/Wet <input id="wet" type="range" min="0" max="1" step="0.01" value="1" /></label>
+      </section>
+
+      <section class="panel pattern" aria-label="Glitch pattern">
+        <div class="pattern-controls">
+          <label>BPM <input id="bpm" type="number" min="40" max="240" step="1" value="90" /></label>
+          <label>
+            Grid
+            <select id="division">
+              <option value="4">1/4</option>
+              <option value="8" selected>1/8</option>
+              <option value="16">1/16</option>
+              <option value="32">1/32</option>
+            </select>
+          </label>
+          <label class="check"><input id="sync" type="checkbox" checked /> Sync</label>
+          <label class="slider" id="slice-label">
+            Slices
+            <input id="slices" type="range" min="1" max="32" step="1" value="16" disabled />
+          </label>
+          <label class="seed">Seed <input id="seed-input" type="number" min="0" step="1" value="186040" /></label>
+          <button id="btn-seed-apply" type="button">Apply</button>
+          <span id="drift-readout" class="drift">matches seed</span>
+          <span class="spacer"></span>
+          <div class="actions">
+            <button id="btn-random" class="primary" type="button" title="New seed (R)">Randomize</button>
+            <button id="btn-mutate" type="button" title="Nudge this pattern (M)">Mutate</button>
+            <button id="btn-undo" type="button" disabled title="Undo (Ctrl+Z)">Undo</button>
+          </div>
+        </div>
+        <div id="steps" class="steps" role="list"></div>
+        <div id="inspector" class="inspector"></div>
+      </section>
+
+      <section class="panel export" aria-label="Export">
+        <label>Loops <input id="repeats" type="number" min="1" max="64" step="1" value="4" /></label>
+        <label>Length <input id="length" type="number" min="0.1" max="180" step="0.01" value="4" /> s</label>
+        <span id="export-note" class="muted"></span>
+        <button id="btn-wav" type="button">Export WAV</button>
+        <button id="btn-mp3" class="primary" type="button">Export MP3</button>
+        <span id="status" class="status" role="status"></span>
+      </section>
+
+      <footer>
+        <span>Runs in the browser. Audio never leaves this machine.</span>
+        <span class="keys">Space play · R random · M mutate · ⌘Z undo</span>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
