@@ -7,7 +7,7 @@ import { chromium } from 'playwright'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const fixtures = path.join(root, 'tests', 'fixtures')
 const artifacts = '/opt/cursor/artifacts'
-const url = 'http://127.0.0.1:4173'
+const url = 'http://127.0.0.1:4173/glitch-loop-maker/'
 
 function assert(condition, message) {
   if (!condition) throw new Error(message)

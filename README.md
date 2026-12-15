@@ -1,8 +1,10 @@
 # Glitch Loop Maker
 
+Live site: https://brflux.github.io/glitch-loop-maker/
+
 A browser instrument for cutting a loop and scrambling it. Built for lo-fi beats, noise, and field recordings. Import a sound or record the mic, pick a region, slice it to a tempo grid, then stutter, reverse, crush, and scatter the steps.
 
-Everything runs locally. Imported audio and microphone recordings never leave the machine.
+Everything runs in the browser. Imported audio and microphone recordings never leave the machine.
 
 ## Run
 
@@ -11,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Open the URL Vite prints, usually http://localhost:5173.
+Open http://localhost:5173/glitch-loop-maker/
 
 ## Use
 
@@ -28,11 +30,13 @@ Space plays and stops. R randomizes, M mutates, Ctrl/Cmd+Z undoes.
 
 ## Build and deploy
 
+The public site is https://brflux.github.io/glitch-loop-maker/. Source is https://github.com/brflux/glitch-loop-maker. Every push to `main` builds with Vite (`base` is `/glitch-loop-maker/`) and deploys to GitHub Pages.
+
 ```bash
 npm run build
 ```
 
-Upload the `dist/` folder to any static host (Netlify, Cloudflare Pages, GitHub Pages, S3). Asset paths are relative, so the site can live in a subpath. Microphone capture needs HTTPS or localhost.
+Microphone capture needs HTTPS or localhost. The Pages site is HTTPS, so the mic works there.
 
 ## Tests
 
