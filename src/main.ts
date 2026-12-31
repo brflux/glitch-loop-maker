@@ -651,6 +651,8 @@ function mutate(): void {
   afterPatternChange(true)
 }
 
+let applyFlash = 0
+
 function applySeed(): void {
   const seed = Math.max(0, Math.floor(Number(seedInput.value)))
   if (!Number.isFinite(seed)) return
@@ -660,6 +662,15 @@ function applySeed(): void {
   state.pristine = true
   state.steps = buildPattern(seed, 0, Math.max(1, state.steps.length || 8))
   afterPatternChange(true)
+  seedApply.textContent = 'Applied'
+  seedApply.classList.add('applied')
+  seedApply.setAttribute('aria-pressed', 'true')
+  window.clearTimeout(applyFlash)
+  applyFlash = window.setTimeout(() => {
+    seedApply.textContent = 'Apply'
+    seedApply.classList.remove('applied')
+    seedApply.removeAttribute('aria-pressed')
+  }, 900)
 }
 
 async function togglePlay(): Promise<void> {

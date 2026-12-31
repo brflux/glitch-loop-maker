@@ -51,6 +51,20 @@ button,
 
 button:hover { border-color: #6a5644; background: #2e261f; }
 
+button:active,
+.file-btn:active {
+  transform: translateY(1px);
+  filter: brightness(0.88);
+}
+
+#btn-seed-apply.applied {
+  background: var(--phos-dim);
+  color: var(--phos);
+  border-color: #4d6a32;
+  filter: none;
+  transform: none;
+}
+
 button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
